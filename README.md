@@ -4,7 +4,7 @@ A full-stack IT ticket tracker with logins, three user roles, and a live
 dashboard. Built as a portfolio project by
 [Joe Luciano](https://github.com/joeconluciano-cmd).
 
-**Live demo:** _link coming soon_ (use one of the demo accounts on the login page)
+**Live demo: https://ayos-71h4.vercel.app** (use one of the demo accounts on the login page)
 
 ![Dashboard](docs/dashboard.webp)
 
