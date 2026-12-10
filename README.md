@@ -47,7 +47,7 @@ All use the password **`demo1234`**.
 ## Tech stack
 
 - [Next.js 16](https://nextjs.org) (App Router, Server Components, Server Actions) + TypeScript
-- [PostgreSQL](https://www.postgresql.org) with [Prisma 7](https://www.prisma.io) ([Neon](https://neon.com) in production)
+- [PostgreSQL](https://www.postgresql.org) with [Prisma 7](https://www.prisma.io) (Prisma Postgres in production)
 - Auth: `bcryptjs` password hashes + signed JWT session cookie ([jose](https://github.com/panva/jose)), checked in `src/proxy.ts` and again in every page and action
 - [zod](https://zod.dev) for validating every form
 - [Recharts](https://recharts.org) for charts, [Tailwind CSS v4](https://tailwindcss.com), [lucide](https://lucide.dev) icons
@@ -97,14 +97,15 @@ Open http://localhost:3000.
 | `npm run db:reset` | Wipe all data and re-seed the demo |
 | `npm run db:studio` | Browse the database in Prisma Studio |
 
-## Deploy on Vercel with Neon (free)
+## Deploy on Vercel (free)
 
-1. Import this repo on [vercel.com/new](https://vercel.com/new) (or use an existing project).
-2. In the project, open **Storage → Create Database → Neon** and connect it to the
-   project. This adds `DATABASE_URL` automatically.
-3. In **Settings → Environment Variables**, add `SESSION_SECRET` with a random
-   value of at least 32 characters (`openssl rand -base64 32`).
-4. Redeploy. The build runs the migrations and seeds the demo data on the first deploy.
+1. Import this repo on [vercel.com/new](https://vercel.com/new).
+2. Under **Optional Integrations**, add **Prisma Postgres** (free plan, region
+   `iad1` to match Vercel's default). This sets `DATABASE_URL` automatically.
+   Any Postgres works, for example Neon from **Storage → Create Database**.
+3. In **Environment Variables**, add `SESSION_SECRET` with a random value of at
+   least 32 characters (`openssl rand -base64 32`).
+4. Deploy. The build creates the tables and seeds the demo data on the first deploy.
 
 ## Project structure
 
