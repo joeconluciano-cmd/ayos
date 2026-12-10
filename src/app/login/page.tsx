@@ -33,7 +33,7 @@ export default function LoginPage() {
         <div className="w-full max-w-sm">
           <Logo className="mb-10 lg:hidden" />
           <h2 className="text-2xl font-medium tracking-tight">Log in</h2>
-          <p className="mt-1 text-sm text-muted">Use your work email, or try a demo account below.</p>
+          <p className="mt-1 text-sm text-muted">Use your work email, or try a demo account below. Demo data resets every night.</p>
           <LoginForm />
         </div>
       </section>

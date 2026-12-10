@@ -44,6 +44,9 @@ All use the password **`demo1234`**.
 | IT Tech | `tech@ayos.demo` |
 | Admin | `admin@ayos.demo` |
 
+Feel free to break things: the live demo resets itself every night at
+midnight (Philippine time), so the next visitor starts clean.
+
 ## Tech stack
 
 - [Next.js 16](https://nextjs.org) (App Router, Server Components, Server Actions) + TypeScript
@@ -75,6 +78,9 @@ Browser ──► src/proxy.ts            no valid session cookie? → /login
   exist, so ticket numbers can't be probed.
 - Internal notes are filtered out in the database query, so they never reach
   an employee's browser.
+- A [Vercel Cron](https://vercel.com/docs/cron-jobs) job (`vercel.json`) calls
+  `/api/cron/reset-demo` once a day. The route only runs with Vercel's
+  `CRON_SECRET`, then wipes the tables and re-seeds them in one transaction.
 
 ## Run it locally
 
@@ -105,17 +111,21 @@ Open http://localhost:3000.
    Any Postgres works, for example Neon from **Storage → Create Database**.
 3. In **Environment Variables**, add `SESSION_SECRET` with a random value of at
    least 32 characters (`openssl rand -base64 32`).
-4. Deploy. The build creates the tables and seeds the demo data on the first deploy.
+4. Optional, for the nightly demo reset: add `CRON_SECRET` too (another random
+   value, at least 16 characters). Without it the reset job is refused and the
+   data simply stays as visitors left it.
+5. Deploy. The build creates the tables and seeds the demo data on the first deploy.
 
 ## Project structure
 
 ```
 prisma/
   schema.prisma       tables: User, Ticket, Comment, Activity
-  seed.ts             demo data (only runs on an empty database)
+  seed.ts             seeds an empty database on deploy
 src/
   proxy.ts            login guard that runs before every page
   app/
+    api/cron/         nightly demo reset (called by Vercel Cron)
     login/            login page
     (app)/            logged-in pages: dashboard, tickets, users
   components/         sidebar, badges, filters, charts
@@ -125,6 +135,7 @@ src/
     queries.ts        reads (with visibility rules)
     actions.ts        writes (Server Actions)
     stats.ts          dashboard numbers
+    demo-seed.ts      the demo users and tickets
 ```
 
 ## Screenshots

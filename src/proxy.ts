@@ -7,6 +7,8 @@ import { SESSION_COOKIE, verifySession } from "@/lib/session-token";
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  // API routes check their own auth (the cron route uses CRON_SECRET).
+  if (pathname.startsWith("/api/")) return NextResponse.next();
   const session = await verifySession(request.cookies.get(SESSION_COOKIE)?.value);
   const onLogin = pathname === "/login";
 
