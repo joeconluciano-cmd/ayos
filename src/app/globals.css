@@ -1,0 +1,130 @@
+@import "tailwindcss";
+
+/*
+  Design tokens. Every color goes through a CSS variable so the light/dark
+  toggle only has to flip [data-theme] on <html>.
+*/
+:root,
+[data-theme="dark"] {
+  --bg: #0b0c0e;
+  --surface: #121418;
+  --surface-2: #181b20;
+  --line: rgb(255 255 255 / 0.08);
+  --line-strong: rgb(255 255 255 / 0.16);
+  --fg: #ece8e1;
+  --muted: #9a988f;
+  --signal: #ffb224; /* amber: brand / attention */
+  --signal-ink: #ffb224; /* amber used as text (contrast-safe per theme) */
+  --ok: #7cf29a; /* phosphor green: resolved */
+  --danger: #ff6b5b;
+  --info: #7cb8ff; /* blue: new / open */
+  /* Chart series (validated for color-vision deficiency on this surface) */
+  --series-1: #338ced;
+  --series-2: #e76624;
+  --grid: rgb(255 255 255 / 0.035);
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --bg: #f4f1ea;
+  --surface: #ffffff;
+  --surface-2: #ece8df;
+  --line: rgb(21 22 26 / 0.1);
+  --line-strong: rgb(21 22 26 / 0.2);
+  --fg: #15161a;
+  --muted: #5c5b56;
+  --signal: #f59e0b;
+  --signal-ink: #9a5200;
+  --ok: #15803d;
+  --danger: #c2410c;
+  --info: #1d5fbf;
+  --series-1: #257de0;
+  --series-2: #f47230;
+  --grid: rgb(21 22 26 / 0.05);
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-signal: var(--signal);
+  --color-signal-ink: var(--signal-ink);
+  --color-ok: var(--ok);
+  --color-danger: var(--danger);
+  --color-info: var(--info);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-instrument-serif);
+}
+
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  transition: background-color 0.3s, color 0.3s;
+}
+
+::selection {
+  background: var(--signal);
+  color: #0b0c0e;
+}
+
+:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* Faint blueprint grid used behind sections */
+.bg-grid {
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+/* Film-grain noise overlay for texture */
+.grain::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 100;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* Reusable form + button styles, so pages stay readable. */
+@layer components {
+  .input {
+    @apply w-full rounded-lg border border-line-strong bg-surface px-3 py-2.5 text-sm outline-none transition placeholder:text-muted focus:border-signal;
+  }
+  select.input {
+    @apply cursor-pointer pr-8;
+  }
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-signal px-4 py-2.5 text-sm font-medium text-[#0b0c0e] transition hover:brightness-110 disabled:opacity-60;
+  }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-line-strong px-4 py-2.5 text-sm font-medium transition hover:bg-surface-2 disabled:opacity-60;
+  }
+  .card {
+    @apply rounded-2xl border border-line bg-surface;
+  }
+}

@@ -1,0 +1,137 @@
+# Ayos: IT helpdesk ticket tracker
+
+A full-stack IT ticket tracker with logins, three user roles, and a live
+dashboard. Built as a portfolio project by
+[Joe Luciano](https://github.com/joeconluciano-cmd).
+
+**Live demo:** _link coming soon_ (use one of the demo accounts on the login page)
+
+![Dashboard](docs/dashboard.webp)
+
+## Features
+
+- **Log in** with email and password, or one click on a demo account
+- **Three roles**, enforced on the server:
+
+  | | Employee | IT Tech | Admin |
+  |---|:-:|:-:|:-:|
+  | File tickets and reply | ✅ | ✅ | ✅ |
+  | See tickets | own only | all | all |
+  | Change status, priority, assignee | | ✅ | ✅ |
+  | Write internal notes (hidden from employees) | | ✅ | ✅ |
+  | Dashboard | | ✅ | ✅ |
+  | Add users, change roles, deactivate | | | ✅ |
+
+- **Tickets**: search (including by number, e.g. `AY-1042`), filter by status,
+  priority, category and assignee, sort, and paginate. Filters live in the URL,
+  so a view can be bookmarked or shared.
+- **Ticket page**: one timeline of comments and changes (the audit trail),
+  "Assign to me", internal notes, and a "Is it fixed?" prompt for the requester
+  that closes or reopens the ticket
+- **Dashboard**: active, unassigned, resolved this week (vs last week), median
+  time to resolve, opened vs resolved per day, breakdowns by status and
+  category, workload per tech, and a "Needs attention" list
+- Dark and light themes, mobile layout, keyboard accessible, and every chart
+  has a "Show data" table
+
+## Demo accounts
+
+All use the password **`demo1234`**.
+
+| Role | Email |
+|---|---|
+| Employee | `employee@ayos.demo` |
+| IT Tech | `tech@ayos.demo` |
+| Admin | `admin@ayos.demo` |
+
+## Tech stack
+
+- [Next.js 16](https://nextjs.org) (App Router, Server Components, Server Actions) + TypeScript
+- [PostgreSQL](https://www.postgresql.org) with [Prisma 7](https://www.prisma.io) ([Neon](https://neon.com) in production)
+- Auth: `bcryptjs` password hashes + signed JWT session cookie ([jose](https://github.com/panva/jose)), checked in `src/proxy.ts` and again in every page and action
+- [zod](https://zod.dev) for validating every form
+- [Recharts](https://recharts.org) for charts, [Tailwind CSS v4](https://tailwindcss.com), [lucide](https://lucide.dev) icons
+
+## How it works
+
+```
+Browser ──► src/proxy.ts            no valid session cookie? → /login
+              │
+              ▼
+        Page (Server Component)     requireUser() / requireRole()  ← src/lib/auth.ts
+              │                     reads data via src/lib/queries.ts, which
+              │                     applies "employees see only their own tickets"
+              ▼
+        Form or button              calls a Server Action in src/lib/actions.ts:
+                                    check permission → validate with zod →
+                                    write to Postgres → log activity → refresh page
+```
+
+- Passwords are hashed with bcrypt; the session cookie is `httpOnly` and signed,
+  so it can't be read by JavaScript or edited.
+- Every action re-checks the user's role on the server; hiding a button is
+  never the only protection.
+- A ticket you're not allowed to see returns the same 404 as one that doesn't
+  exist, so ticket numbers can't be probed.
+- Internal notes are filtered out in the database query, so they never reach
+  an employee's browser.
+
+## Run it locally
+
+You need Node.js 20+ and PostgreSQL.
+
+```bash
+npm install
+cp .env.example .env      # then fill in DATABASE_URL and SESSION_SECRET
+npm run db:migrate        # create the tables
+npm run db:seed           # demo users and ~80 tickets
+npm run dev
+```
+
+Open http://localhost:3000.
+
+| Script | What it does |
+|---|---|
+| `npm run dev` | Start the dev server |
+| `npm run build` | Apply migrations, seed if empty, production build |
+| `npm run db:reset` | Wipe all data and re-seed the demo |
+| `npm run db:studio` | Browse the database in Prisma Studio |
+
+## Deploy on Vercel with Neon (free)
+
+1. Import this repo on [vercel.com/new](https://vercel.com/new) (or use an existing project).
+2. In the project, open **Storage → Create Database → Neon** and connect it to the
+   project. This adds `DATABASE_URL` automatically.
+3. In **Settings → Environment Variables**, add `SESSION_SECRET` with a random
+   value of at least 32 characters (`openssl rand -base64 32`).
+4. Redeploy. The build runs the migrations and seeds the demo data on the first deploy.
+
+## Project structure
+
+```
+prisma/
+  schema.prisma       tables: User, Ticket, Comment, Activity
+  seed.ts             demo data (only runs on an empty database)
+src/
+  proxy.ts            login guard that runs before every page
+  app/
+    login/            login page
+    (app)/            logged-in pages: dashboard, tickets, users
+  components/         sidebar, badges, filters, charts
+  lib/
+    auth.ts           sessions + requireUser / requireRole
+    permissions.ts    who may do what
+    queries.ts        reads (with visibility rules)
+    actions.ts        writes (Server Actions)
+    stats.ts          dashboard numbers
+```
+
+## Screenshots
+
+| Tickets | Ticket |
+|---|---|
+| ![Ticket list](docs/tickets.webp) | ![Ticket detail](docs/ticket.webp) |
+
+| Login | Mobile, light mode |
+|---|---|
+| ![Login](docs/login.webp) | <img src="docs/mobile.webp" alt="Mobile dashboard in light mode" width="260" /> |

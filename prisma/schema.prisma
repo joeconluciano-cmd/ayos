@@ -1,0 +1,110 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  EMPLOYEE // files tickets, sees only their own
+  TECH // works any ticket
+  ADMIN // everything, plus user management
+}
+
+enum Status {
+  OPEN
+  IN_PROGRESS
+  WAITING // waiting on the requester or a vendor
+  RESOLVED
+  CLOSED
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum Category {
+  HARDWARE
+  SOFTWARE
+  NETWORK
+  ACCOUNT
+  EMAIL
+  PRINTER
+  OTHER
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(EMPLOYEE)
+  department   String?
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+
+  requested  Ticket[]   @relation("requester")
+  assigned   Ticket[]   @relation("assignee")
+  comments   Comment[]
+  activities Activity[]
+}
+
+model Ticket {
+  id          Int       @id @default(autoincrement())
+  title       String
+  description String
+  status      Status    @default(OPEN)
+  priority    Priority  @default(MEDIUM)
+  category    Category  @default(OTHER)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  resolvedAt  DateTime?
+
+  requesterId String
+  requester   User    @relation("requester", fields: [requesterId], references: [id])
+  assigneeId  String?
+  assignee    User?   @relation("assignee", fields: [assigneeId], references: [id])
+
+  comments   Comment[]
+  activities Activity[]
+
+  @@index([status])
+  @@index([requesterId])
+  @@index([assigneeId])
+  @@index([createdAt])
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  body      String
+  internal  Boolean  @default(false) // internal notes are hidden from employees
+  createdAt DateTime @default(now())
+
+  ticketId Int
+  ticket   Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  authorId String
+  author   User   @relation(fields: [authorId], references: [id])
+
+  @@index([ticketId])
+}
+
+/// One row per change on a ticket: the audit trail.
+model Activity {
+  id        String   @id @default(cuid())
+  action    String // created | status | priority | assignee
+  fromValue String?
+  toValue   String?
+  createdAt DateTime @default(now())
+
+  ticketId Int
+  ticket   Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  actorId  String
+  actor    User   @relation(fields: [actorId], references: [id])
+
+  @@index([ticketId])
+}
