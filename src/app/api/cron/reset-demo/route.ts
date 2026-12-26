@@ -1,6 +1,7 @@
 /**
- * Nightly demo reset. Vercel Cron calls this (schedule in vercel.json) and
- * sends "Authorization: Bearer <CRON_SECRET>". Anyone else gets a 401.
+ * Nightly demo reset. The "reset-demo" Vercel Schedule (vercel.json) calls
+ * this and sends "Authorization: Bearer <CRON_SECRET>". Anyone else gets a 401.
+ * Safe to run more than once: every run ends with the same demo data.
  */
 import { db } from "@/lib/db";
 import { seedDemo } from "@/lib/demo-seed";

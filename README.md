@@ -78,8 +78,8 @@ Browser ──► src/proxy.ts            no valid session cookie? → /login
   exist, so ticket numbers can't be probed.
 - Internal notes are filtered out in the database query, so they never reach
   an employee's browser.
-- A [Vercel Cron](https://vercel.com/docs/cron-jobs) job (`vercel.json`) calls
-  `/api/cron/reset-demo` once a day. The route only runs with Vercel's
+- A [Vercel Schedule](https://vercel.com/docs/schedules) (`vercel.json`) calls
+  `/api/cron/reset-demo` every day at midnight, Asia/Manila time. The route only runs with Vercel's
   `CRON_SECRET`, then wipes the tables and re-seeds them in one transaction.
 
 ## Run it locally
@@ -125,7 +125,7 @@ prisma/
 src/
   proxy.ts            login guard that runs before every page
   app/
-    api/cron/         nightly demo reset (called by Vercel Cron)
+    api/cron/         nightly demo reset (called by a Vercel Schedule)
     login/            login page
     (app)/            logged-in pages: dashboard, tickets, users
   components/         sidebar, badges, filters, charts

@@ -1,4 +1,11 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "crons": [{ "path": "/api/cron/reset-demo", "schedule": "0 16 * * *" }]
+  "schedules": {
+    "reset-demo": {
+      "schedule": "0 0 * * *",
+      "timezone": "Asia/Manila",
+      "path": "/api/cron/reset-demo",
+      "requestMethod": "GET"
+    }
+  }
 }
